@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Create Account — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper wide">
+  <div class="auth-split">
+    <section class="glass-card">
+      <span class="eyebrow">
+        <i data-lucide="user-plus" width="14" height="14"></i>
+        Secure Registration
+      </span>
+      <h1 class="page-title">Create Your Account</h1>
+      <p class="lead" style="margin-bottom: 1.5rem;">
+        Your password is never stored in plain text. It is transformed immediately with Scrypt and a unique salt.
+      </p>
+
+      <form method="POST" action="{{ url_for('auth.register') }}" novalidate data-loading-form>
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.full_name.id }}">{{ form.full_name.label.text }}</label>
+          <div class="input-wrap">
+            <span class="input-icon"><i data-lucide="user" width="17" height="17"></i></span>
+            {{ form.full_name(class="form-control" + (" is-invalid" if form.full_name.errors else ""), placeholder="e.g. Ayesha Khan", autocomplete="name") }}
+          </div>
+          {% for err in form.full_name.errors %}
+            <div class="field-error">{{ err }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.username.id }}">{{ form.username.label.text }}</label>
+          <div class="input-wrap">
+            <span class="input-icon"><i data-lucide="at-sign" width="17" height="17"></i></span>
+            {{ form.username(class="form-control" + (" is-invalid" if form.username.errors else ""), placeholder="e.g. ayesha_sec01", autocomplete="username") }}
+          </div>
+          {% for err in form.username.errors %}
+            <div class="field-error">{{ err }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.email.id }}">{{ form.email.label.text }}</label>
+          <div class="input-wrap">
+            <span class="input-icon"><i data-lucide="mail" width="17" height="17"></i></span>
+            {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), type="email", placeholder="name@university.edu", autocomplete="email") }}
+          </div>
+          {% for err in form.email.errors %}
+            <div class="field-error">{{ err }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.password.id }}">
+            <span>{{ form.password.label.text }}</span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-icon"><i data-lucide="lock" width="17" height="17"></i></span>
+            {{ form.password(class="form-control has-toggle" + (" is-invalid" if form.password.errors else ""), placeholder="Create a strong passphrase", autocomplete="new-password", **{"data-strength-source": "true"}) }}
+            <button
+              type="button"
+              class="password-toggle"
+              data-toggle-password="{{ form.password.id }}"
+              aria-label="Show password"
+              aria-pressed="false"
+            >
+              <span data-eye-open><i data-lucide="eye" width="17" height="17"></i></span>
+              <span data-eye-closed class="hidden"><i data-lucide="eye-off" width="17" height="17"></i></span>
+            </button>
+          </div>
+          {% for err in form.password.errors %}
+            <div class="field-error">{{ err }}</div>
+          {% endfor %}
+
+          <div class="strength-panel" aria-live="polite">
+            <div class="strength-top">
+              <span>Password Strength</span>
+              <strong id="strengthLabel">Enter a password</strong>
+            </div>
+            <div class="strength-track">
+              <div id="strengthBar" class="strength-bar" data-level="weak"></div>
+            </div>
+            <ul class="strength-rules">
+              <li data-rule="length"><i data-lucide="check-circle" width="13" height="13"></i> 8+ characters</li>
+              <li data-rule="upper"><i data-lucide="check-circle" width="13" height="13"></i> Uppercase (A-Z)</li>
+              <li data-rule="lower"><i data-lucide="check-circle" width="13" height="13"></i> Lowercase (a-z)</li>
+              <li data-rule="digit"><i data-lucide="check-circle" width="13" height="13"></i> Number (0-9)</li>
+              <li data-rule="special"><i data-lucide="check-circle" width="13" height="13"></i> Special symbol</li>
+              <li data-rule="unique"><i data-lucide="check-circle" width="13" height="13"></i> Not common</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.confirm_password.id }}">{{ form.confirm_password.label.text }}</label>
+          <div class="input-wrap">
+            <span class="input-icon"><i data-lucide="shield-check" width="17" height="17"></i></span>
+            {{ form.confirm_password(class="form-control has-toggle" + (" is-invalid" if form.confirm_password.errors else ""), placeholder="Re-enter your password", autocomplete="new-password", **{"data-match-target": "true"}) }}
+            <button
+              type="button"
+              class="password-toggle"
+              data-toggle-password="{{ form.confirm_password.id }}"
+              aria-label="Show confirm password"
+              aria-pressed="false"
+            >
+              <span data-eye-open><i data-lucide="eye" width="17" height="17"></i></span>
+              <span data-eye-closed class="hidden"><i data-lucide="eye-off" width="17" height="17"></i></span>
+            </button>
+          </div>
+          <div id="passwordMatchHint" class="field-hint"></div>
+          {% for err in form.confirm_password.errors %}
+            <div class="field-error">{{ err }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-row">
+            {{ form.terms_accepted() }}
+            <span>
+              I accept the <a href="{{ url_for('main.security_center') }}">Security Policy &amp; Terms</a>
+              and understand my password is stored exclusively as a one-way Scrypt hash.
+            </span>
+          </label>
+          {% for err in form.terms_accepted.errors %}
+            <div class="field-error">{{ err }}</div>
+          {% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <i data-lucide="user-plus" width="18" height="18" class="btn-icon"></i>
+          <span>Create Account</span>
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        Already have a protected account?
+        <a href="{{ url_for('auth.login') }}">Sign in here</a>
+      </div>
+    </section>
+
+    <aside class="glass-card">
+      <span class="badge badge-info" style="margin-bottom: 1rem;">
+        <i data-lucide="shield" width="13" height="13"></i>
+        Security Guarantees
+      </span>
+      <h3>What happens when you register?</h3>
+      <div class="info-list" style="margin-top: 1rem;">
+        <div class="info-row">
+          <span>1. Input Sanitization</span>
+          <span class="badge badge-neutral">Validated</span>
+        </div>
+        <div class="info-row">
+          <span>2. Random 16-byte Salt</span>
+          <span class="badge badge-success">Unique</span>
+        </div>
+        <div class="info-row">
+          <span>3. Scrypt KDF Digest</span>
+          <span class="badge badge-info">One-Way</span>
+        </div>
+        <div class="info-row">
+          <span>4. Parameterized SQL</span>
+          <span class="badge badge-success">SQLi-Safe</span>
+        </div>
+      </div>
+      <p class="field-hint" style="margin-top: 1.2rem; font-size: 0.86rem; color: var(--text-secondary);">
+        Plain-text passwords are discarded from memory right after hashing and never written to SQLite or log files.
+      </p>
+      <a href="{{ url_for('main.security_center') }}" class="btn btn-outline-cyan btn-sm" style="margin-top: 0.85rem;">
+        Learn how Scrypt works
+      </a>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>
+{% endblock %}

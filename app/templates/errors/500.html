@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}500 Server Error — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="glass-card error-panel">
+  <div class="error-code gradient-text">500</div>
+  <h1>Unexpected Security Service Error</h1>
+  <p class="lead" style="margin: 0.75rem auto 1.5rem;">
+    Something went wrong while processing your request. Internal error details are intentionally hidden to prevent information disclosure.
+  </p>
+  <div class="hero-actions" style="justify-content: center; margin-top: 0;">
+    <a href="{{ url_for('main.index') }}" class="btn btn-primary btn-sm">Return Home</a>
+  </div>
+</section>
+{% endblock %}

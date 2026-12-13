@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% block title %}Security Dashboard — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="dashboard-banner glass-card">
+  <div>
+    <span class="eyebrow">
+      <i data-lucide="shield-check" width="14" height="14"></i>
+      Authenticated Session
+    </span>
+    <h1 class="page-title">Welcome, {{ user.full_name }}</h1>
+    <p class="lead">
+      Your personal security workspace. Access is strictly isolated to your authenticated account ID.
+    </p>
+  </div>
+  <div class="nav-actions" style="display: flex;">
+    <a href="{{ url_for('main.security_center') }}" class="btn btn-outline-cyan btn-sm">
+      <i data-lucide="book-open" width="16" height="16"></i>
+      <span>Security Center</span>
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}" data-loading-form>
+      {{ logout_form.hidden_tag() }}
+      <button type="submit" class="btn btn-danger-ghost btn-sm">
+        <span class="btn-spinner" aria-hidden="true"></span>
+        <i data-lucide="log-out" width="16" height="16" class="btn-icon"></i>
+        <span>Logout</span>
+      </button>
+    </form>
+  </div>
+</section>
+
+<section class="stats-grid">
+  <article class="glass-card stat-card">
+    <div class="stat-label">Authentication Status</div>
+    <div class="stat-value">
+      <span class="badge badge-success">
+        <i data-lucide="check-circle-2" width="14" height="14"></i>
+        Verified Session
+      </span>
+    </div>
+    <div class="stat-sub">
+      {% if session_info.remember_me %}
+        Persistent ({{ session_info.remember_days }} days max)
+      {% else %}
+        Standard ({{ session_info.idle_timeout_minutes }}m idle timeout)
+      {% endif %}
+    </div>
+  </article>
+
+  <article class="glass-card stat-card">
+    <div class="stat-label">Password Protection</div>
+    <div class="stat-value">Scrypt + Salt</div>
+    <div class="stat-sub">Updated {{ session_info.password_updated_display }}</div>
+  </article>
+
+  <article class="glass-card stat-card">
+    <div class="stat-label">Account Created</div>
+    <div class="stat-value" style="font-size: 1.02rem;">{{ session_info.created_display }}</div>
+    <div class="stat-sub">Account ID #{{ user.id }}</div>
+  </article>
+
+  <article class="glass-card stat-card">
+    <div class="stat-label">Successful Logins</div>
+    <div class="stat-value">{{ activity_summary.success }}</div>
+    <div class="stat-sub">Last sign-in: {{ session_info.last_login_display }}</div>
+  </article>
+</section>
+
+<section class="dashboard-main-grid">
+  <article class="glass-card">
+    <h3>Account &amp; Password Security Status</h3>
+    <div class="info-list" style="margin-top: 1rem;">
+      <div class="info-row">
+        <span>Full Name</span>
+        <strong>{{ user.full_name }}</strong>
+      </div>
+      <div class="info-row">
+        <span>Username</span>
+        <code class="mono">@{{ user.username }}</code>
+      </div>
+      <div class="info-row">
+        <span>Email Address</span>
+        <strong>{{ user.email }}</strong>
+      </div>
+      <div class="info-row">
+        <span>Hashing Algorithm</span>
+        <span class="badge badge-info">{{ user.hash_algorithm | upper }} (Salted KDF)</span>
+      </div>
+      <div class="info-row">
+        <span>Plain-Text Storage</span>
+        <span class="badge badge-success">Disabled / Never Stored</span>
+      </div>
+      <div class="info-row">
+        <span>CSRF &amp; Cookie Guard</span>
+        <span class="badge badge-success">HttpOnly + SameSite=Lax</span>
+      </div>
+    </div>
+  </article>
+
+  <article class="glass-card">
+    <h3>Authentication Activity Breakdown</h3>
+    <p class="field-hint" style="margin-bottom: 1rem;">
+      Summary of security events recorded exclusively for your account.
+    </p>
+    <div class="chart-box">
+      <canvas
+        id="activityChart"
+        data-success="{{ activity_summary.success }}"
+        data-failed="{{ activity_summary.failed }}"
+        data-locked="{{ activity_summary.locked }}"
+        data-logout="{{ activity_summary.logout }}"
+        data-pwd="{{ activity_summary.password_changed + activity_summary.password_reset }}"
+      ></canvas>
+    </div>
+  </article>
+</section>
+
+<section class="dashboard-main-grid">
+  <article class="glass-card">
+    <h3>Recent Login Activity</h3>
+    <p class="field-hint" style="margin-bottom: 1rem;">
+      Audited safely without ever recording passwords or session tokens.
+    </p>
+
+    {% if recent_activity %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>IP Address</th>
+              <th>Client</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in recent_activity %}
+              <tr>
+                <td>
+                  {% if item.status == 'success' %}
+                    <span class="badge badge-success">Success</span>
+                  {% elif item.status == 'failed' %}
+                    <span class="badge badge-warning">Failed</span>
+                  {% elif item.status == 'locked' %}
+                    <span class="badge badge-danger">Rate Limited</span>
+                  {% elif item.status == 'logout' %}
+                    <span class="badge badge-info">Sign Out</span>
+                  {% else %}
+                    <span class="badge badge-neutral">{{ item.status | replace('_', ' ') | title }}</span>
+                  {% endif %}
+                </td>
+                <td class="mono">{{ item.ip_address }}</td>
+                <td title="{{ item.user_agent }}">{{ item.user_agent[:34] }}{% if item.user_agent|length > 34 %}...{% endif %}</td>
+                <td>{{ item.formatted_time }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="lead">No activity records recorded yet.</p>
+    {% endif %}
+  </article>
+
+  <article class="glass-card">
+    <h3>Rotate Password</h3>
+    <p class="field-hint" style="margin-bottom: 1rem;">
+      Changing your password generates a brand-new Scrypt salt and refreshes your session.
+    </p>
+    <form method="POST" action="{{ url_for('dashboard.change_password') }}" novalidate data-loading-form>
+      {{ change_password_form.hidden_tag() }}
+
+      <div class="form-group">
+        <label class="form-label" for="{{ change_password_form.current_password.id }}">Current Password</label>
+        <div class="input-wrap">
+          <span class="input-icon"><i data-lucide="key" width="17" height="17"></i></span>
+          {{ change_password_form.current_password(class="form-control has-toggle", autocomplete="current-password") }}
+          <button
+            type="button"
+            class="password-toggle"
+            data-toggle-password="{{ change_password_form.current_password.id }}"
+            aria-label="Show current password"
+            aria-pressed="false"
+          >
+            <span data-eye-open><i data-lucide="eye" width="17" height="17"></i></span>
+            <span data-eye-closed class="hidden"><i data-lucide="eye-off" width="17" height="17"></i></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ change_password_form.new_password.id }}">New Password</label>
+        <div class="input-wrap">
+          <span class="input-icon"><i data-lucide="lock" width="17" height="17"></i></span>
+          {{ change_password_form.new_password(class="form-control has-toggle", autocomplete="new-password", **{"data-strength-source": "true"}) }}
+          <button
+            type="button"
+            class="password-toggle"
+            data-toggle-password="{{ change_password_form.new_password.id }}"
+            aria-label="Show new password"
+            aria-pressed="false"
+          >
+            <span data-eye-open><i data-lucide="eye" width="17" height="17"></i></span>
+            <span data-eye-closed class="hidden"><i data-lucide="eye-off" width="17" height="17"></i></span>
+          </button>
+        </div>
+        <div class="strength-panel" aria-live="polite">
+          <div class="strength-top">
+            <span>New Password Strength</span>
+            <strong id="strengthLabel">Enter a password</strong>
+          </div>
+          <div class="strength-track">
+            <div id="strengthBar" class="strength-bar" data-level="weak"></div>
+          </div>
+          <ul class="strength-rules">
+            <li data-rule="length"><i data-lucide="check-circle" width="13" height="13"></i> 8+ chars</li>
+            <li data-rule="upper"><i data-lucide="check-circle" width="13" height="13"></i> Uppercase</li>
+            <li data-rule="lower"><i data-lucide="check-circle" width="13" height="13"></i> Lowercase</li>
+            <li data-rule="digit"><i data-lucide="check-circle" width="13" height="13"></i> Number</li>
+            <li data-rule="special"><i data-lucide="check-circle" width="13" height="13"></i> Special</li>
+            <li data-rule="unique"><i data-lucide="check-circle" width="13" height="13"></i> Unique</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ change_password_form.confirm_new_password.id }}">Confirm New Password</label>
+        <div class="input-wrap">
+          <span class="input-icon"><i data-lucide="shield-check" width="17" height="17"></i></span>
+          {{ change_password_form.confirm_new_password(class="form-control has-toggle", autocomplete="new-password", **{"data-match-target": "true"}) }}
+          <button
+            type="button"
+            class="password-toggle"
+            data-toggle-password="{{ change_password_form.confirm_new_password.id }}"
+            aria-label="Show confirm password"
+            aria-pressed="false"
+          >
+            <span data-eye-open><i data-lucide="eye" width="17" height="17"></i></span>
+            <span data-eye-closed class="hidden"><i data-lucide="eye-off" width="17" height="17"></i></span>
+          </button>
+        </div>
+        <div id="passwordMatchHint" class="field-hint"></div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">
+        <span class="btn-spinner" aria-hidden="true"></span>
+        <span>Update Password</span>
+      </button>
+    </form>
+  </article>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+<script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}

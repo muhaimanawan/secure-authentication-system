@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ error_code or 404 }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="glass-card error-panel">
+  <div class="error-code gradient-text">{{ error_code or 404 }}</div>
+  <h1>{{ error_title or "Page Not Found" }}</h1>
+  <p class="lead" style="margin: 0.75rem auto 1.5rem;">
+    {{ error_message or "The requested page could not be found." }}
+  </p>
+  <div class="hero-actions" style="justify-content: center; margin-top: 0;">
+    <a href="{{ url_for('main.index') }}" class="btn btn-primary btn-sm">Return Home</a>
+    <a href="{{ url_for('main.security_center') }}" class="btn btn-secondary btn-sm">Security Center</a>
+  </div>
+</section>
+{% endblock %}

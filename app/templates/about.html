@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}About Project — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="section-header">
+  <span class="eyebrow">
+    <i data-lucide="file-text" width="14" height="14"></i>
+    University Information Security Course
+  </span>
+  <h1 class="page-title">About This Project</h1>
+  <p class="lead">
+    <strong>Secure Authentication System – Login &amp; Registration with Hashed Passwords</strong> demonstrates
+    secure credential engineering, layered web defenses, and automated security testing in Python Flask.
+  </p>
+</section>
+
+<section class="grid-2" style="margin-bottom: 1.5rem;">
+  <article class="glass-card">
+    <h3>Technology Stack</h3>
+    <div class="info-list" style="margin-top: 1rem;">
+      <div class="info-row"><span>Backend Framework</span><strong>Python Flask 3</strong></div>
+      <div class="info-row"><span>Password Hashing</span><strong>Werkzeug Scrypt (Unique Salt)</strong></div>
+      <div class="info-row"><span>Forms &amp; CSRF</span><strong>Flask-WTF + CSRFProtect</strong></div>
+      <div class="info-row"><span>Database</span><strong>SQLite (Parameterized + FK)</strong></div>
+      <div class="info-row"><span>Frontend</span><strong>HTML5, CSS3, Vanilla JS, Lucide, Chart.js</strong></div>
+      <div class="info-row"><span>Automated QA</span><strong>Pytest Security &amp; Functional Suite</strong></div>
+    </div>
+  </article>
+
+  <article class="glass-card">
+    <h3>Implemented Security Controls (15+)</h3>
+    <div class="info-list" style="margin-top: 1rem;">
+      <div class="info-row"><span>Scrypt Salted Password Hashing</span><span class="badge badge-success">Active</span></div>
+      <div class="info-row"><span>Global CSRF &amp; POST-Only Logout</span><span class="badge badge-success">Active</span></div>
+      <div class="info-row"><span>SQL Injection Parameterization</span><span class="badge badge-success">Active</span></div>
+      <div class="info-row"><span>Login &amp; Reset Rate Limiting</span><span class="badge badge-success">Active</span></div>
+      <div class="info-row"><span>Session Fixation Regeneration</span><span class="badge badge-success">Active</span></div>
+      <div class="info-row"><span>CSP, X-Frame-Options, No-Sniff Headers</span><span class="badge badge-success">Active</span></div>
+    </div>
+  </article>
+</section>
+
+<section class="glass-card">
+  <h3>Deployment &amp; Transport Security Note</h3>
+  <p class="lead">
+    During local university evaluation, the Flask development server runs over HTTP on <code>127.0.0.1</code>.
+    Local HTTP does <strong>not</strong> provide transport encryption; in any real-world or production deployment,
+    the application must sit behind a TLS/HTTPS reverse proxy (such as Nginx or Caddy) with
+    <code>FLASK_ENV=production</code>, <code>SESSION_COOKIE_SECURE=true</code>, and a strong random
+    <code>SECRET_KEY</code>.
+  </p>
+</section>
+{% endblock %}

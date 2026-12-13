@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+{% block title %}Security Center — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="section-header">
+  <span class="eyebrow">
+    <i data-lucide="graduation-cap" width="14" height="14"></i>
+    Security Education &amp; Live Scrypt Lab
+  </span>
+  <h1 class="page-title">Security Center</h1>
+  <p class="lead">
+    Learn how {{ app_name }} protects user credentials using one-way Scrypt hashing, cryptographic salts,
+    and defense-in-depth session controls.
+  </p>
+</section>
+
+<!-- 7 Core Educational Topics -->
+<section class="grid-2" style="margin-bottom: 1.5rem;">
+  <article class="glass-card">
+    <div class="feature-icon"><i data-lucide="hash" width="22" height="22"></i></div>
+    <h3>1. What is Password Hashing?</h3>
+    <p class="lead">
+      Password hashing converts a readable password into a fixed-length, unreadable fingerprint (called a
+      <em>digest</em>) using a one-way mathematical function. Unlike reversible encoding, a proper password hash
+      cannot be reversed back into the original password.
+    </p>
+  </article>
+
+  <article class="glass-card">
+    <div class="feature-icon"><i data-lucide="cpu" width="22" height="22"></i></div>
+    <h3>2. What is Scrypt?</h3>
+    <p class="lead">
+      <strong>Scrypt</strong> is a modern, memory-hard Key Derivation Function (RFC 7914). Fast hashes like MD5 or
+      SHA-1 can be guessed billions of times per second on GPUs. Scrypt intentionally requires substantial RAM and CPU
+      work per guess, making brute-force cracking prohibitively expensive.
+    </p>
+  </article>
+
+  <article class="glass-card">
+    <div class="feature-icon"><i data-lucide="sparkles" width="22" height="22"></i></div>
+    <h3>3. What is a Salt?</h3>
+    <p class="lead">
+      A <strong>salt</strong> is a unique, randomly generated sequence of bytes combined with a password before
+      hashing. Even if two users choose the exact same password, their unique salts produce completely different
+      Scrypt hashes—defeating precomputed rainbow tables.
+    </p>
+  </article>
+
+  <article class="glass-card">
+    <div class="feature-icon"><i data-lucide="alert-octagon" width="22" height="22"></i></div>
+    <h3>4. Why Plain-Text Storage is Dangerous</h3>
+    <p class="lead">
+      Storing passwords in plain text means a single database backup leak, SQL injection flaw, or insider breach
+      immediately exposes every user's account—plus any external websites where users reused that same password.
+    </p>
+  </article>
+</section>
+
+<!-- Hashing vs Encryption Comparison -->
+<section class="glass-card" style="margin-bottom: 1.5rem;">
+  <h3>5. Difference Between Hashing and Encryption</h3>
+  <p class="field-hint" style="margin-bottom: 1rem;">
+    Encryption protects confidentiality when data must be recovered; password hashing protects credentials that should never be decrypted.
+  </p>
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Property</th>
+          <th>Password Hashing (Scrypt)</th>
+          <th>Encryption (AES / RSA)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Reversibility</td>
+          <td><strong>One-way</strong> (cannot be decrypted)</td>
+          <td><strong>Two-way</strong> (reversible with the decryption key)</td>
+        </tr>
+        <tr>
+          <td>Secret Key</td>
+          <td>No shared secret key; uses a random public salt</td>
+          <td>Requires protecting an encryption/decryption key</td>
+        </tr>
+        <tr>
+          <td>Verification</td>
+          <td>Re-hash candidate input with stored salt and compare</td>
+          <td>Decrypt ciphertext or authenticate key ownership</td>
+        </tr>
+        <tr>
+          <td>Best Use Case</td>
+          <td>User passwords and authentication secrets</td>
+          <td>Files, network traffic (TLS/HTTPS), encrypted messages</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Visual Registration-to-Login Authentication Flow Diagram -->
+<section class="glass-card" style="margin-bottom: 1.5rem;">
+  <span class="badge badge-info" style="margin-bottom: 0.75rem;">Visual Flow Diagram</span>
+  <h3>6. Registration-to-Login Authentication Flow</h3>
+  <p class="lead">
+    How {{ app_name }} handles credentials end-to-end without ever persisting plain-text passwords.
+  </p>
+
+  <div class="flow-diagram">
+    <div class="flow-step">
+      <span class="flow-num">1</span>
+      <h4>Validate &amp; Sanitize</h4>
+      <p>Flask-WTF checks CSRF token, email format, unique username, and password complexity.</p>
+    </div>
+    <div class="flow-step">
+      <span class="flow-num">2</span>
+      <h4>Salt + Scrypt Hash</h4>
+      <p><code>generate_password_hash()</code> creates a 16-byte random salt and derives the Scrypt digest.</p>
+    </div>
+    <div class="flow-step">
+      <span class="flow-num">3</span>
+      <h4>SQLite Storage</h4>
+      <p>Parameterized SQL writes only the Scrypt hash string. The plain password is discarded.</p>
+    </div>
+    <div class="flow-step">
+      <span class="flow-num">4</span>
+      <h4>Login Verification</h4>
+      <p>Rate limiter checks attempts; <code>check_password_hash()</code> re-computes Scrypt in constant time.</p>
+    </div>
+    <div class="flow-step">
+      <span class="flow-num">5</span>
+      <h4>Session Guard</h4>
+      <p>Session ID regenerates cleanly; cookies enforce <code>HttpOnly</code> &amp; <code>SameSite=Lax</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- How the system protects user information -->
+<section class="glass-card" style="margin-bottom: 1.5rem;">
+  <h3>7. How This System Protects User Information</h3>
+  <div class="grid-3" style="margin-top: 1rem;">
+    <div class="info-row" style="flex-direction: column; align-items: flex-start;">
+      <strong>CSRF &amp; Input Hardening</strong>
+      <span style="color: var(--text-secondary); font-size: 0.85rem;">
+        Every state-changing form and POST logout requires a valid Flask-WTF CSRF token, and SQLite queries use bound parameters.
+      </span>
+    </div>
+    <div class="info-row" style="flex-direction: column; align-items: flex-start;">
+      <strong>Rate Limiting &amp; Generic Errors</strong>
+      <span style="color: var(--text-secondary); font-size: 0.85rem;">
+        Repeated failed logins trigger temporary lockouts and return generic messages to prevent account enumeration.
+      </span>
+    </div>
+    <div class="info-row" style="flex-direction: column; align-items: flex-start;">
+      <strong>Transport &amp; Cookie Hygiene</strong>
+      <span style="color: var(--text-secondary); font-size: 0.85rem;">
+        Local HTTP development is clearly separated from production HTTPS deployment (where <code>Secure</code> cookies &amp; HSTS apply).
+      </span>
+    </div>
+  </div>
+</section>
+
+<!-- Interactive Educational Hashing Demonstration (Dummy Passwords Only) -->
+<section class="glass-card">
+  <span class="badge badge-warning" style="margin-bottom: 0.75rem;">
+    <i data-lucide="flask-conical" width="13" height="13"></i>
+    Educational Sandbox — Dummy Passwords Only
+  </span>
+  <h3>Live Scrypt Hashing &amp; Verification Demonstration</h3>
+  <p class="lead" style="margin-bottom: 1.25rem;">
+    Test how Scrypt creates two completely different hashes for the same dummy password because of unique random salts.
+    <strong>Do not enter your real personal password.</strong>
+  </p>
+
+  <div class="grid-2">
+    <div>
+      <form id="scryptDemoForm">
+        <div class="form-group">
+          <label class="form-label" for="demoPasswordInput">1. Example Dummy Password</label>
+          <div class="input-wrap">
+            <span class="input-icon"><i data-lucide="terminal" width="17" height="17"></i></span>
+            <input
+              type="text"
+              id="demoPasswordInput"
+              class="form-control"
+              value="{{ sample_password }}"
+              maxlength="64"
+              autocomplete="off"
+            />
+          </div>
+          <div id="demoError" class="field-error hidden"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">
+          <i data-lucide="sparkles" width="15" height="15"></i>
+          <span>Generate Salted Scrypt Hashes</span>
+        </button>
+      </form>
+
+      <div style="margin-top: 1.25rem;">
+        <div class="form-label">2 &amp; 3. Generated Scrypt Hashes (Same Input, Different Salts)</div>
+        <div class="hash-breakdown" style="margin-bottom: 0.75rem;">
+          <div style="color: var(--text-secondary); margin-bottom: 0.25rem;">
+            Hash A — Salt: <span id="primarySaltOut" class="part-salt">{{ sample_anatomy_a.salt }}</span>
+          </div>
+          <div id="primaryHashOut" class="t-hash">{{ sample_hash_a }}</div>
+        </div>
+        <div class="hash-breakdown">
+          <div style="color: var(--text-secondary); margin-bottom: 0.25rem;">
+            Hash B — Salt: <span id="secondarySaltOut" class="part-salt">{{ sample_anatomy_b.salt }}</span>
+          </div>
+          <div id="secondaryHashOut" class="t-hash">{{ sample_hash_b }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <form id="scryptVerifyForm">
+        <div class="form-group">
+          <label class="form-label" for="verifyHashInput">4. Stored Scrypt Hash (from above)</label>
+          <textarea
+            id="verifyHashInput"
+            class="form-control no-icon mono"
+            rows="3"
+            readonly
+          >{{ sample_hash_a }}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="verifyCandidateInput">Candidate Dummy Password to Verify</label>
+          <div class="input-wrap">
+            <span class="input-icon"><i data-lucide="check-square" width="17" height="17"></i></span>
+            <input
+              type="text"
+              id="verifyCandidateInput"
+              class="form-control"
+              value="{{ sample_password }}"
+              maxlength="64"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-outline-cyan btn-sm">
+          <i data-lucide="shield-check" width="15" height="15"></i>
+          <span>Run check_password_hash()</span>
+        </button>
+      </form>
+
+      <div id="verifyResult" class="alert hidden" style="margin-top: 1rem;"></div>
+
+      <div class="hash-breakdown" style="margin-top: 1.25rem;">
+        <div style="margin-bottom: 0.4rem; color: var(--text-secondary);">Scrypt Hash Anatomy:</div>
+        <span class="hash-part part-algo">scrypt:N:r:p</span> $
+        <span class="hash-part part-salt">random_16B_salt</span> $
+        <span class="hash-part part-digest">derived_key_digest</span>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/security_demo.js') }}" defer></script>
+{% endblock %}
